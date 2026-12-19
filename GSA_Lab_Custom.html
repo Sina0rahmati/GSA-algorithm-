@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آزمایشگاه GSA — دیتاست دلخواه</title>
+<meta name="claude:search" content="آزمایشگاه تعاملی الگوریتم جستجوی گرانشی (GSA) برای زمان‌بندی دروس دانشگاه. پارامترها را تغییر می‌دهید، همگرایی، نقشه ذرات، جرم‌ها و برنامه هفتگی را می‌بینید و مطالعه چند seed اجرا می‌کنید. ظاهر داشبوردی با نمودارهای canvas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--tx:#162033;--mu:#667085;--bd:#dbe1ea;--ac:#2563eb;--ac2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--wn:#d97706;--gr:#e8ecf3;--hero1:#16315c;--hero2:#2b5bb8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1118;--card:#161c27;--tx:#e6eaf2;--mu:#98a2b3;--bd:#283244;--ac:#60a5fa;--ac2:#a78bfa;--ok:#4ade80;--bad:#f87171;--wn:#fbbf24;--gr:#252e3d;--hero1:#0f2447;--hero2:#1e3f80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1118;--card:#161c27;--tx:#e6eaf2;--mu:#98a2b3;--bd:#283244;--ac:#60a5fa;--ac2:#a78bfa;--ok:#4ade80;--bad:#f87171;--wn:#fbbf24;--gr:#252e3d;--hero1:#0f2447;--hero2:#1e3f80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 Vazirmatn,Tahoma,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+.w{max-width:1240px;margin:auto;padding:16px}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:22px 24px;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2));box-shadow:0 10px 30px rgba(22,49,92,.25);margin-bottom:14px}
+.hero::after{content:"";position:absolute;inset:auto auto -60px -40px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);margin-bottom:6px;letter-spacing:.3px}
+h1{margin:0;font-size:clamp(20px,3.2vw,30px);font-weight:800;line-height:1.4}
+.sub{margin:6px 0 0;opacity:.9;max-width:820px;position:relative;z-index:1}
+#bTheme{padding:4px 12px;border-radius:999px;font-size:16px;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+.pipe .st{flex:1 1 120px;min-width:112px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 10px;font-size:12px;backdrop-filter:blur(2px)}
+.pipe .st b{display:block;font-size:12px}
+.pipe .st code{direction:ltr;display:block;text-align:left;font:11px/1.5 Consolas,monospace;opacity:.9}
+.pipe .st i{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--hero1);align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-inline-end:6px}
+/* cards */
+.card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;min-width:0;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 22px rgba(16,24,40,.05)}
+.g{display:grid;gap:14px;margin-bottom:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px;font-weight:700}
+h2 .n{flex:none;width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+h2 small{margin-inline-start:auto;font-weight:400;color:var(--mu);font-size:11px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px}
+.ctl label{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+.ctl input,.mctl select{width:100%;font:inherit;padding:5px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);transition:border-color .15s,box-shadow .15s}
+.mctl select{width:auto}
+.ctl input:focus,.mctl select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.ctl input:disabled{opacity:.55}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+button{font:inherit;font-weight:600;padding:7px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;transition:transform .1s,box-shadow .15s,filter .15s}
+button:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 3px 10px rgba(16,24,40,.12)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.p{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.status{margin-inline-start:auto;font-size:12px;padding:3px 12px;border-radius:999px;background:var(--gr);color:var(--mu)}
+.status.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.status.done{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+.mu{color:var(--mu);font-size:12px}
+/* kpi */
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.kp div{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.kp div::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--ac),var(--ok))}
+.kp small{color:var(--mu);display:block;font-size:11px}
+.kp b{font-size:20px;font-weight:800;direction:ltr;display:inline-block}
+canvas{width:100%;height:260px;display:block;border-radius:10px}
+#cMap{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--ac) 8%,transparent),transparent 70%)}
+.lg{font-size:12px;color:var(--mu);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{border:1px solid var(--bd);padding:4px 6px;text-align:center;vertical-align:top}
+th{background:var(--gr);font-weight:600}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--gr) 35%,transparent)}
+.ch{display:block;margin:2px 0;padding:2px 6px;border-radius:6px;border-inline-start:3px solid;text-align:start;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.mctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px;font-size:12px;color:var(--mu)}
+.mctl input[type=range]{width:130px;accent-color:var(--ac);vertical-align:middle}
+#mTip{position:absolute;display:none;pointer-events:none;z-index:5;background:var(--tx);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12px;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.25);width:170px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:8px}
+.stats div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:4px 8px;text-align:center}
+.stats small{display:block;color:var(--mu);font-size:11px}.stats b{direction:ltr;display:inline-block}
+h3{font-size:13px;margin:14px 0 6px}
+.pcs{display:flex;flex-wrap:wrap;gap:10px}.pc{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px;width:150px}
+.pc input{width:100%;font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);direction:ltr;margin-bottom:6px}
+.sg{border-collapse:separate;border-spacing:3px;width:auto;margin:auto}.sg td,.sg th{border:0;padding:0;background:none!important;font-size:10px;color:var(--mu)}
+.sg td.c{width:24px;height:18px;border-radius:5px;cursor:pointer;background:var(--gr)!important;border:1px solid var(--bd)}
+.sg td.c1{background:var(--wn)!important}.sg td.c2{background:var(--bad)!important}
+#dsSec input,#dsSec select,#dsRoom input,#dsRoom select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);max-width:100%}
+#dsSec input[type=number],#dsRoom input[type=number]{width:70px}#dsSec td:nth-child(2) input,#dsRoom td:nth-child(2) input{direction:ltr;width:150px}
+#dsSec label{margin-inline-end:8px;white-space:nowrap}
+.msg{padding:4px 10px;border-radius:8px;margin:3px 0;font-size:12px}.msg.e{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}.msg.w{background:color-mix(in srgb,var(--wn) 18%,transparent);color:var(--wn)}.msg.o{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.foot{text-align:center;color:var(--mu);font-size:11px;margin:18px 0 4px}
+</style>
+</head>
+<body><div class="w">
+
+<div class="hero">
+  <div class="top">
+    <div><span class="badge">🧪 LAB · Gravitational Search Algorithm</span><h1>آزمایشگاه الگوریتم جستجوی گرانشی (GSA)</h1></div>
+    <button id="bTheme" title="تغییر تم روشن/تاریک" aria-label="تغییر تم">🌓</button>
+  </div>
+    <p class="sub" id="subDs"></p>
+  <div class="pipe">
+    <div class="st"><b><i>1</i>جرم</b><code>M = (w−f)/(w−b)</code></div>
+    <div class="st"><b><i>2</i>ثابت گرانش</b><code id="pG">G(t)=G₀·e^(−αt/T)</code></div>
+    <div class="st"><b><i>3</i>نخبگان</b><code id="pK">K-best</code></div>
+    <div class="st"><b><i>4</i>نیرو</b><code>F = rand·G·M·Δ/R</code></div>
+    <div class="st"><b><i>5</i>شتاب</b><code>a = F</code></div>
+    <div class="st"><b><i>6</i>سرعت</b><code>v = rand·v + a</code></div>
+    <div class="st"><b><i>7</i>موقعیت</b><code>x = clip(x+v)</code></div>
+  </div>
+</div>
+
+<div class="card g" id="dsCard"><h2><span class="n">0</span>دیتاست<small>حداکثر: ۱۵ استاد · ۷ درس برای هر استاد · ۹ کلاس · ۲ تا ۴ گروه · ۲۰ بازه ثابت</small></h2>
+<details open id="dsDet"><summary class="mu" style="cursor:pointer;margin-bottom:8px">باز/بسته‌کردن ویرایشگر دیتاست</summary>
+<div id="ds">
+<div class="ctl"><div><label for="dsP">تعداد استاد (۱–۱۵)</label><input type="number" id="dsP" min="1" max="15" value="6"></div>
+<div><label for="dsR">تعداد کلاس (۱–۹)</label><input type="number" id="dsR" min="1" max="9" value="5"></div>
+<div><label for="dsG">تعداد گروه (۲–۴)</label><input type="number" id="dsG" min="2" max="4" value="4"></div>
+<div><label for="dsRN">بخش‌ها در «تولید تصادفی»</label><input type="number" id="dsRN" min="1" max="105" value="20"></div></div>
+<div class="btns"><button id="dsDef">دیتاست پروژه (۱۸ بخش)</button><button id="dsRnd">🎲 تولید تصادفی</button><button id="dsExp">خروجی JSON</button><button id="dsImp">ورودی JSON</button></div>
+<h3>استادان <span class="mu">— روی خانه‌ها کلیک کنید: آزاد ← ترجیح‌نمی‌دهد ← حضور ندارد (سطرها: شنبه…چهارشنبه، ستون‌ها: ۴ ساعت)</span></h3>
+<div id="dsProf" class="pcs"></div>
+<div class="lg"><span><i style="background:var(--gr)"></i>آزاد</span><span><i style="background:var(--wn)"></i>ترجیح‌نمی‌دهد (قید نرم)</span><span><i style="background:var(--bad)"></i>حضور ندارد (قید سخت)</span></div>
+<h3>کلاس‌ها</h3><div class="sc"><table id="dsRoom"></table></div>
+<h3>بخش‌های درسی</h3><div class="sc"><table id="dsSec"></table></div>
+<div class="btns"><button id="dsAdd">+ افزودن بخش</button></div>
+<textarea id="dsJson" dir="ltr" spellcheck="false" style="display:none;width:100%;height:140px;margin-top:10px;font:12px/1.5 Consolas,monospace;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);padding:8px"></textarea>
+<div class="btns"><button class="p" id="dsApply">✔ اعمال دیتاست و بازنشانی</button><span class="mu" id="dsInfo"></span></div>
+<div id="dsMsg" style="margin-top:8px"></div>
+</div></details></div>
+
+<div class="card g"><h2><span class="n">1</span>پارامترها</h2><div class="ctl" id="ctl"></div>
+<div class="btns"><button class="p" id="bRun">▶ شروع</button><button id="bStep">یک گام</button><button id="bEnd">اجرا تا پایان</button><button id="bReset">بازنشانی</button><button id="bStudy">مطالعه ۳۰ seed</button><span class="mu" id="ms"></span><span class="status" id="stat">آماده</span></div>
+<span class="mu">تغییر هر پارامتر، آزمایش را بازنشانی می‌کند. «سرعت» تعداد تکرار در هر فریم است. در حین «مطالعه ۳۰ seed» پارامترها قفل می‌شوند. <b class="mu" id="wWarn" style="color:var(--wn)"></b></span></div>
+
+<div class="kp g" id="kp"></div>
+
+<div class="card g" id="vcard"><h2><span class="n">✓</span>بررسی اعتبار جواب<small>قیدهای سخت بهترین جواب تاکنون</small></h2><div id="vp"></div></div>
+
+<div class="g g2">
+<div class="card"><h2><span class="n">2</span>نقشه ذرات<small id="mapDim">تصویر ۲بعدی فضای چندبعدی</small></h2>
+<div class="mctl"><select id="mapMode" aria-label="مقیاس نقشه"><option value="zoom">مقیاس خودکار (زوم روی جمعیت)</option><option value="fixed">مقیاس ثابت (نشان‌دادن همگرایی)</option></select></div>
+<canvas id="cMap" style="height:320px"></canvas><div class="mu" id="mapInfo" style="margin-top:4px"></div>
+<div class="lg"><span>اندازه دایره = جرم</span><span><i style="background:hsl(120 70% 45%)"></i>جریمه کمتر</span><span><i style="background:hsl(0 70% 50%)"></i>جریمه بیشتر</span><span>خطوط = کشش جاذبه سنگین‌ترین ذره</span></div></div>
+<div class="card"><h2><span class="n">3</span>همگرایی<small>بهترین و میانگین جریمه کل</small></h2><canvas id="cConv" style="height:320px"></canvas>
+<div class="lg"><span><i style="background:var(--ac)"></i>بهترین</span><span><i style="background:var(--wn)"></i>میانگین جمعیت</span><span id="convNote">محدوده محور عمودی خودکار تنظیم می‌شود</span></div></div>
+</div>
+
+<div class="g g2">
+<div class="card"><h2><span class="n">4</span>ثابت گرانش G(t) و تعداد جذب‌کننده‌ها K(t)</h2><canvas id="cGK"></canvas>
+<div class="lg"><span><i style="background:var(--ac)"></i>G/G₀</span><span><i style="background:var(--bad)"></i>K/N</span></div></div>
+<div class="card"><h2><span class="n">5</span>جرم ذرات<small>مرتب‌شده</small></h2>
+<div class="mctl"><select id="mMode" aria-label="حالت محور"><option value="zoom">زوم روی ذرات برتر (اختلاف‌های ریز)</option><option value="zero">محور از صفر</option></select>
+<span id="mZoomBox">نمایش <input type="range" id="mZoom" min="2" max="100" value="50" aria-label="درصد ذرات برتر"> <b id="mZv"></b> برتر</span></div>
+<canvas id="cMass" style="height:320px"></canvas><div id="mTip"></div>
+<div class="lg"><span><i style="background:var(--ok)"></i>عضو K-best</span><span><i style="background:var(--mu);opacity:.45"></i>سایر</span><span>موس را روی ستون‌ها ببرید تا مقدار دقیق را ببینید</span><span class="mu" id="mWarn"></span></div></div>
+</div>
+
+<div class="g g2">
+<div class="card"><h2><span class="n">6</span>جریمه‌ها<small>برنامه تصادفی در برابر بهترین جواب GSA</small></h2><canvas id="cPen"></canvas>
+<div class="lg"><span><i style="background:var(--bad)"></i>تصادفی (بدون repair)</span><span><i style="background:var(--ok)"></i>GSA</span></div></div>
+<div class="card"><h2><span class="n">7</span>مطالعه چند seed<small>جریمه نهایی هر seed</small></h2><canvas id="cMulti"></canvas>
+<div class="lg"><span><i style="background:var(--ok)"></i>جواب معتبر (بدون نقض سخت)</span><span><i style="background:var(--bad)"></i>نامعتبر</span></div>
+<div class="stats" id="mStats"></div>
+<div class="mu" id="msTxt" style="margin-top:6px">برای اجرای ۳۰ seed (۰ تا ۲۹) دکمه «مطالعه ۳۰ seed» را بزنید.</div></div>
+</div>
+
+<div class="card g"><h2><span class="n">8</span>برنامه هفتگی نهایی<small>بهترین جواب تاکنون</small></h2><div id="tt" class="sc"></div>
+<div class="sc" id="tl"></div></div>
+
+<div class="foot">GSA Lab · همهٔ محاسبات در مرورگر انجام می‌شود</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function rng(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const DAYS=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه"],PER=["08–10","10–12","14–16","16–18"];
+const PROF0=["Dr. Ahmadi","Dr. Karimi","Dr. Rezaei","Dr. Hosseini","Dr. Moradi","Dr. Sadeghi"];
+const UN0={0:[0,1],3:[16,17,18,19]},AV0={1:[3,7,11,15,19]};
+const ROOMS0=[["R101",40,0],["R102",40,0],["R201",80,0],["Lab1",30,1],["Lab2",30,1]];
+const SEC0=[["Data Structures",0,35,0],["Data Structures",0,38,0],["Algorithms",1,60,0],["Databases",2,45,0],["Databases Lab",2,25,1],["Operating Systems",3,55,0],["OS Lab",3,28,1],["Computer Networks",4,40,0],["Networks Lab",4,22,1],["Artificial Intelligence",5,70,0],["Machine Learning",5,50,0],["Linear Algebra",1,75,0],["Discrete Math",0,65,0],["Software Engineering",3,42,0],["Compiler Design",4,30,0],["Computer Graphics",2,36,0],["AI Lab",5,24,1],["Algorithms Lab",1,26,1]];
+const GR0=[[0,2,11,12,17],[1,2,11,12],[3,4,5,6,13],[7,8,9,10,14,15,16]];
+const MAXP=15,MAXR=9,MAXG=4,MING=2,MAXC=7,NSL=20;
+let PROF,UN,AV,ROOMS,SEC,GR,NS,D,UP,PR;
+function compile(ds){PROF=ds.profs.map(p=>p.name||"—");UN={};AV={};
+ds.profs.forEach((p,i)=>{UN[i]=[];AV[i]=[];p.st.forEach((v,t)=>{if(v==2)UN[i].push(t);else if(v==1)AV[i].push(t)})});
+ROOMS=ds.rooms.map(r=>[r.name||"—",r.cap,r.lab?1:0]);
+SEC=ds.secs.map(x=>[x.name||"—",x.prof,x.n,x.lab?1:0]);
+GR=[];for(let g=0;g<ds.ng;g++)GR.push(ds.secs.map((x,i)=>x.groups[g]?i:-1).filter(i=>i>=0));
+NS=SEC.length;D=2*NS;UP=[...Array(NS).fill(19),...Array(NS).fill(Math.max(1,ROOMS.length-1))];
+const r=rng(11);PR=Array.from({length:D},()=>[r()*2-1,r()*2-1])}
+const HK=["prof_conflict","room_conflict","group_conflict","capacity","room_type","prof_unavailable"],SK=["prof_avoid","day_balance","late_period"];
+const FA=["تداخل استاد","تداخل کلاس","تداخل گروه","ظرفیت","نوع کلاس","عدم حضور","ترجیح استاد","توازن روز","ساعت دیر"];
+const W={h:1000,s:1};
+const pyround=x=>{const f=Math.floor(x),d=x-f;return d<.5?f:d>.5?f+1:(f%2===0?f:f+1)};
+const cl=(x,l,h)=>Math.max(l,Math.min(h,pyround(x)));
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const decode=v=>[v.slice(0,NS).map(x=>cl(x,0,19)),v.slice(NS).map(x=>cl(x,0,ROOMS.length-1))];
+function pairs(k){const c={};k.forEach(x=>c[x]=(c[x]||0)+1);return Object.values(c).reduce((a,n)=>a+n*(n-1)/2,0)}
+function pen(v){const[s,r]=decode(v),h={},f={};
+h.prof_conflict=pairs(SEC.map((x,i)=>x[1]+"_"+s[i]));
+h.room_conflict=pairs(s.map((t,i)=>r[i]+"_"+t));
+const ps=new Set();GR.forEach(g=>{for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++)if(s[g[a]]==s[g[b]])ps.add(Math.min(g[a],g[b])*1000+Math.max(g[a],g[b]))});
+h.group_conflict=ps.size;
+h.capacity=SEC.filter((x,i)=>ROOMS[r[i]][1]<x[2]).length;
+h.room_type=SEC.filter((x,i)=>ROOMS[r[i]][2]!=x[3]).length;
+h.prof_unavailable=SEC.filter((x,i)=>(UN[x[1]]||[]).includes(s[i])).length;
+f.prof_avoid=SEC.filter((x,i)=>(AV[x[1]]||[]).includes(s[i])).length;
+const pd={};SEC.forEach((x,i)=>{const k=x[1]+"_"+(s[i]>>2);pd[k]=(pd[k]||0)+1});
+f.day_balance=Object.values(pd).reduce((a,c)=>a+Math.max(0,c-2),0);
+f.late_period=s.filter(t=>t%4==3).length;
+return[h,f]}
+const fit=v=>{const[h,f]=pen(v);return W.h*sum(h)+W.s*sum(f)};
+function repair(p,rnd){const v=p.slice(),[s]=decode(v),by={};
+SEC.forEach((x,i)=>{const c=ROOMS.map((r,j)=>j).filter(j=>ROOMS[j][2]==x[3]&&ROOMS[j][1]>=x[2]);(by[s[i]]=by[s[i]]||[]).push([c.length,i,c])});
+for(const k in by){const used=new Set();by[k].sort((a,b)=>a[0]-b[0]);
+for(const[,i,c]of by[k]){if(!c.length)continue;let av=c.filter(j=>!used.has(j));if(!av.length)av=c;
+const pr=cl(v[NS+i],0,ROOMS.length-1),sel=av.includes(pr)?pr:av[Math.floor(rnd()*av.length)];v[NS+i]=sel;used.add(sel)}}
+return v}
+function masses(f){const b=Math.min(...f),w=Math.max(...f),n=f.length;
+if(w-b<1e-12)return f.map(()=>1/n);const m=f.map(x=>(w-x)/(w-b)),t=sum(m);return m.map(x=>x/t)}
+const gOf=(P,t)=>P.G0*Math.exp(-P.alpha*t/P.T);
+const kOf=(P,t)=>Math.max(2,Math.min(P.N,pyround(P.N*(P.Kf+(1-t/P.T)*(100-P.Kf))/100)));
+function init(P){W.h=P.wh;W.s=P.ws;const rnd=rng(P.seed);
+const pop=Array.from({length:P.N},()=>UP.map(u=>rnd()*u)).map(x=>repair(x,rnd));
+const fits=pop.map(fit),bi=fits.indexOf(Math.min(...fits));
+return{P,rnd,pop,vel:pop.map(()=>Array(D).fill(0)),fits,t:0,best:pop[bi].slice(),bf:fits[bi],hist:[fits[bi]],mean:[fits.reduce((a,b)=>a+b)/P.N],Gs:[],Ks:[]}}
+function step(st){const{P,rnd}=st,N=P.N,m=masses(st.fits),t=st.t,G=gOf(P,t),kk=kOf(P,t);
+W.h=P.wh;W.s=P.ws;
+const kb=m.map((x,i)=>i).sort((a,b)=>m[b]-m[a]).slice(0,kk);
+const nz=st.pop.map(x=>x.map((v,d)=>v/UP[d])),old=nz.map(x=>x.slice());
+for(let i=0;i<N;i++){const a=Array(D).fill(0);
+const ni=old[i];for(const j of kb){if(i==j)continue;const nj=old[j];let q=0;for(let d=0;d<D;d++){const e=ni[d]-nj[d];q+=e*e}const dist=Math.sqrt(q)+1e-12;
+for(let d=0;d<D;d++)a[d]+=rnd()*G*m[j]*(nj[d]-ni[d])/dist}
+for(let d=0;d<D;d++){st.vel[i][d]=rnd()*st.vel[i][d]+a[d];nz[i][d]=Math.max(0,Math.min(1,old[i][d]+st.vel[i][d]))}
+st.pop[i]=repair(nz[i].map((v,d)=>v*UP[d]),rnd)}
+st.fits=st.pop.map(fit);
+const ci=st.fits.indexOf(Math.min(...st.fits));
+if(st.fits[ci]<st.bf){st.bf=st.fits[ci];st.best=st.pop[ci].slice()}
+const wi=st.fits.indexOf(Math.max(...st.fits));
+if(st.bf<st.fits[wi]){st.pop[wi]=st.best.slice();st.vel[wi]=Array(D).fill(0);st.fits[wi]=st.bf}
+st.t++;st.hist.push(st.bf);st.mean.push(st.fits.reduce((a,b)=>a+b)/N);st.Gs.push(G/P.G0);st.Ks.push(kk/N)}
+
+/* ---------- charts ---------- */
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setup(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.font="11px Vazirmatn,Tahoma,sans-serif";return[x,w,h]}
+const col=n=>css(n)||"#888";
+function axes(x,w,h,tk,pb){const pl=46,pr=10,pt=14;pb=pb||24;x.strokeStyle=col("--bd");x.fillStyle=col("--mu");x.textAlign="right";x.lineWidth=1;
+tk.forEach(([f,t])=>{const y=pt+(h-pt-pb)*(1-f);x.beginPath();x.moveTo(pl,y);x.lineTo(w-pr,y);x.stroke();x.fillText(t,pl-4,y+4)});
+return{pl,pr,pt,pb,iw:Math.max(1,w-pl-pr),ih:Math.max(1,h-pt-pb)}}
+const fmt=v=>{const a=Math.abs(v);return a>=1e4?Math.round(v/1e3)+"k":a>=1e3?(v/1e3).toFixed(1).replace(".0","")+"k":(+v.toFixed(a<1?3:a<10?2:1))+""};
+function nice(lo,hi,n){if(hi-lo<1e-9)hi=lo+1;const r=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p,s=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;return{lo:Math.floor(lo/s+1e-9)*s,hi:Math.ceil(hi/s-1e-9)*s,s}}
+function ticks(N){const a=[];for(let v=N.lo;v<=N.hi+N.s*1e-6;v+=N.s)a.push([(v-N.lo)/(N.hi-N.lo),fmt(+v.toFixed(10))]);return a}
+function line(c,S,o){const[x,w,h]=setup(c),all=S.flatMap(s=>s.d),mn=Math.min(...all),mx=Math.max(...all),lg=!o.fix&&mx/(mn+1)>60,tr=v=>lg?Math.log10(1+Math.max(0,v)):v;
+let lo,hi,tk;
+if(lg){lo=0;hi=tr(mx)*1.05||1;tk=[];for(let v=0;tr(v)<=hi;v=v?v*10:1)tk.push([tr(v)/hi,fmt(v)])}
+else{let a=o.fix?o.fix[0]:mn,b=o.fix?o.fix[1]:mx;if(!o.fix){const p=(b-a)*.1||1;a-=p;b+=p;if(mn>=0&&a<0)a=0}const N=nice(a,b,5);lo=N.lo;hi=N.hi;tk=ticks(N)}
+const A=axes(x,w,h,tk);
+x.textAlign="center";x.fillStyle=col("--mu");for(let k=0;k<=5;k++)x.fillText(Math.round(o.xmax*k/5),A.pl+A.iw*k/5,h-6);
+if(lg){x.textAlign="left";x.fillStyle=col("--wn");x.fillText("مقیاس لگاریتمی",A.pl+4,A.pt+10)}
+S.forEach((s,si)=>{x.beginPath();x.strokeStyle=col(s.c);x.lineWidth=2.2;x.lineJoin="round";let lx=A.pl;s.d.forEach((v,i)=>{const X=A.pl+A.iw*i/o.xmax,Y=A.pt+A.ih*(1-(tr(v)-lo)/(hi-lo));lx=X;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();if(si===0&&s.d.length>1){x.lineTo(lx,A.pt+A.ih);x.lineTo(A.pl,A.pt+A.ih);x.closePath();x.globalAlpha=.1;x.fillStyle=col(s.c);x.fill();x.globalAlpha=1}})}
+function bars(c,labels,S,o){o=o||{};const[x,w,h]=setup(c),all=S.flatMap(s=>s.d),mx=Math.max(...all,o.min||0),mn=Math.min(...all);
+let a=0,b=mx*1.12||1;if(!o.zero&&mn>0&&(mx-mn)/mx<.5){const p=(mx-mn)||mx*.1;a=Math.max(0,mn-p*1.5);b=mx+p*.5}
+const N=nice(a,b,5),A=axes(x,w,h,ticks(N),o.pb||34),n=labels.length,gw=A.iw/n,bw=gw*.8/S.length;
+x.font=(gw<50?"9.5":"11")+"px Vazirmatn,Tahoma,sans-serif";
+labels.forEach((l,i)=>{S.forEach((s,j)=>{const v=s.d[i],bh=Math.max(0,A.ih*(v-N.lo)/(N.hi-N.lo)),X=A.pl+gw*i+gw*.1+bw*j;x.fillStyle=col(Array.isArray(s.c)?s.c[i]:s.c);x.fillRect(X,A.pt+A.ih-bh,Math.max(1,bw-1),bh);
+if(o.num){x.fillStyle=col("--tx");x.textAlign="center";x.fillText(v,X+bw/2,A.pt+A.ih-bh-3)}});
+if(l!==""){x.fillStyle=col("--mu");x.textAlign="center";String(l).split(" ").forEach((t,k)=>x.fillText(t,A.pl+gw*(i+.5),h-A.pb+14+k*12))}});
+if(N.lo>0){x.fillStyle=col("--wn");x.textAlign="left";x.fillText("⚠ محور از "+fmt(N.lo)+" شروع می‌شود",A.pl+4,A.pt+10)}}
+
+
+function map(st){const[x,w,h]=setup($("cMap")),N=st.P.N;
+const nz=st.pop.map(p=>p.map((v,d)=>v/UP[d])),pt=nz.map(p=>[0,1].map(k=>p.reduce((a,v,d)=>a+(v-.5)*PR[d][k],0)));
+const B=[0,1].map(k=>3*Math.sqrt(PR.reduce((a,r)=>a+r[k]*r[k],0)/12));let x0=-B[0],x1=B[0],y0=-B[1],y1=B[1];
+if($("mapMode").value==="zoom"){const xs=pt.map(p=>p[0]),ys=pt.map(p=>p[1]),a0=Math.min(...xs),a1=Math.max(...xs),b0=Math.min(...ys),b1=Math.max(...ys),s=Math.max(a1-a0,b1-b0,1e-6)*1.2,cx=(a0+a1)/2,cy=(b0+b1)/2;x0=cx-s/2;x1=cx+s/2;y0=cy-s/2;y1=cy+s/2}
+const mu=Array(D).fill(0);nz.forEach(p=>{for(let d=0;d<D;d++)mu[d]+=p[d]/N});const dv=nz.reduce((a,p)=>{let q=0;for(let d=0;d<D;d++)q+=(p[d]-mu[d])**2;return a+Math.sqrt(q)},0)/N/Math.sqrt(D),un=new Set(st.pop.map(p=>decode(p).join("|"))).size;
+$("mapInfo").textContent="تنوع جمعیت: "+dv.toFixed(4)+" · برنامه‌های متمایز: "+un+" از "+N+(un==1?" — همه ذرات به یک برنامه رسیده‌اند (همگرایی کامل)":"");
+const cp=(v,a,b)=>Math.max(a,Math.min(b,v)),P2=p=>[20+(w-40)*(cp(p[0],x0,x1)-x0)/(x1-x0),20+(h-40)*(cp(p[1],y0,y1)-y0)/(y1-y0)];
+const m=masses(st.fits),mx=Math.max(...m),uq=[...new Set(st.fits)].sort((a,b)=>a-b),U=uq.length,rank=st.fits.map(f=>uq.indexOf(f));
+const hv=m.indexOf(mx),H=P2(pt[hv]);x.strokeStyle=col("--mu");x.globalAlpha=.25;x.lineWidth=1;
+pt.forEach((p,i)=>{if(i!=hv){const q=P2(p);x.beginPath();x.moveTo(H[0],H[1]);x.lineTo(q[0],q[1]);x.stroke()}});x.globalAlpha=1;
+pt.forEach((p,i)=>{const q=P2(p);x.beginPath();x.arc(q[0],q[1],4+14*m[i]/(mx||1),0,7);x.fillStyle=`hsl(${120*(1-rank[i]/Math.max(1,U-1))} 70% 50% / .8)`;x.shadowColor=x.fillStyle;x.shadowBlur=10;x.fill();x.shadowBlur=0;
+if(i==hv){x.lineWidth=2.5;x.strokeStyle=col("--tx");x.stroke()}})}
+
+/* ---------- parameters ---------- */
+const SW=[["N","اندازه جمعیت N (تا ۳۰۰)",10,300,1,30],["T","تعداد تکرار T",20,500,1,200],["G0","ثابت گرانش G₀",.1,10,.1,1],["alpha","نرخ کاهش α",0,15,.5,5],["Kf","K نهایی (٪ از N)",1,100,1,2],["seed","seed",0,9999,1,42],["wh","وزن قید سخت",1,5000,1,1000],["ws","وزن قید نرم",0,50,1,1],["speed","سرعت (تکرار/فریم)",1,30,1,3]];
+const INTS=new Set(["N","T","Kf","seed","wh","ws","speed"]);
+$("ctl").innerHTML=SW.map(s=>`<div><label for="${s[0]}">${s[1]}</label><input type="number" id="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></div>`).join("");
+const readP=()=>{const P={};SW.forEach(s=>{let v=parseFloat($(s[0]).value);if(isNaN(v))v=s[5];if(INTS.has(s[0]))v=Math.round(v);P[s[0]]=Math.max(s[2],Math.min(s[3],v))});SW.forEach(s=>{$(s[0]).value=P[s[0]]});return P};
+
+/* ---------- state & runner (time-sliced, never freezes the page) ---------- */
+let st,base,mode=null,jobId=0,studying=false,multi=null,tkey="",mCache=null,mHv=-1;
+const setStat=(t,c)=>{const e=$("stat");e.textContent=t;e.className="status"+(c?" "+c:"")};
+function stopJob(){jobId++;mode=null}
+function reset(){stopJob();$("bRun").textContent="▶ شروع";$("bEnd").textContent="اجرا تا پایان";const P=readP();$("wWarn").textContent=P.wh<=P.ws*40?"⚠ وزن قید سخت نسبت به وزن نرم کم است؛ ممکن است جواب نامعتبر ترجیح داده شود.":"";st=init(P);const r=rng(7);base=UP.map(u=>r()*u);setStat("آماده");$("pG").textContent="G(t)=G₀·e^(−αt/T)";draw()}
+function tick(id){if(id!==jobId||!mode)return;
+const t0=performance.now(),end=mode==="end",lim=end?1e9:st.P.speed,budget=end?40:18;let n=0;
+while(st.t<st.P.T&&n<lim){step(st);n++;if(performance.now()-t0>budget)break}
+draw();
+if(st.t>=st.P.T){mode=null;jobId++;$("bRun").textContent="▶ شروع";$("bEnd").textContent="اجرا تا پایان";setStat("پایان ✓","done")}
+else requestAnimationFrame(()=>tick(id))}
+function startJob(m){stopJob();if(st.t>=st.P.T)reset();mode=m;const id=jobId;setStat("در حال اجرا…","on");
+$("bRun").textContent=m==="run"?"⏸ توقف":"▶ ادامه";$("bEnd").textContent=m==="end"?"⏸ توقف":"اجرا تا پایان";requestAnimationFrame(()=>tick(id))}
+function pause(){stopJob();$("bRun").textContent="▶ ادامه";$("bEnd").textContent="اجرا تا پایان";setStat("متوقف")}
+$("bRun").onclick=()=>{if(studying)return;mode==="run"?pause():startJob("run")};
+$("bEnd").onclick=()=>{if(studying)return;mode==="end"?pause():startJob("end")};
+$("bStep").onclick=()=>{if(studying)return;if(mode)pause();if(st.t<st.P.T)step(st);setStat(st.t>=st.P.T?"پایان ✓":"متوقف",st.t>=st.P.T?"done":"");draw()};
+$("bReset").onclick=()=>{if(!studying)reset()};
+SW.forEach(s=>$(s[0]).addEventListener("change",()=>{if(!studying)reset()}));
+
+/* ---------- validity details ---------- */
+const LT=t=>`<span dir="ltr">${t}</span>`;
+const slotName=t=>DAYS[t>>2]+" "+LT(PER[t&3]);
+function violations(v){const[s,r]=decode(v),L={};HK.forEach(k=>L[k]=[]);
+const grp=(keyf,out,fmtf)=>{const m={};SEC.forEach((x,i)=>{(m[keyf(x,i)]=m[keyf(x,i)]||[]).push(i)});for(const k in m){const g=m[k];for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++)out.push(fmtf([g[a],g[b]],k))}};
+grp((x,i)=>x[1]+"_"+s[i],L.prof_conflict,(ix)=>`${LT(PROF[SEC[ix[0]][1]])} در ${slotName(s[ix[0]])}: ${ix.map(i=>LT(SEC[i][0])).join(" ، ")}`);
+grp((x,i)=>r[i]+"_"+s[i],L.room_conflict,(ix)=>`کلاس ${LT(ROOMS[r[ix[0]]][0])} در ${slotName(s[ix[0]])}: ${ix.map(i=>LT(SEC[i][0])).join(" ، ")}`);
+const seenP=new Set();GR.forEach((g,gi)=>{for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){const pk=Math.min(g[a],g[b])*1000+Math.max(g[a],g[b]);if(s[g[a]]==s[g[b]]&&!seenP.has(pk)){seenP.add(pk);L.group_conflict.push(`گروه ${gi+1} در ${slotName(s[g[a]])}: ${LT(SEC[g[a]][0])} و ${LT(SEC[g[b]][0])}`)}}});
+SEC.forEach((x,i)=>{const R=ROOMS[r[i]];
+if(R[1]<x[2])L.capacity.push(`${LT(x[0])}: ${x[2]} دانشجو در ${LT(R[0])} (ظرفیت ${R[1]})`);
+if(R[2]!=x[3])L.room_type.push(`${LT(x[0])} (${x[3]?"آزمایشگاهی":"معمولی"}) در ${LT(R[0])} (${R[2]?"آزمایشگاه":"معمولی"})`);
+if((UN[x[1]]||[]).includes(s[i]))L.prof_unavailable.push(`${LT(x[0])}: ${LT(PROF[x[1]])} در ${slotName(s[i])} حضور ندارد`)});
+return L}
+function drawValidity(){const L=violations(st.best),tot=HK.reduce((a,k)=>a+L[k].length,0);
+$("vp").innerHTML=(tot?`<div class="bad" style="font-weight:700;margin-bottom:8px">✘ نامعتبر — ${tot} نقض قید سخت</div>`:`<div class="ok" style="font-weight:700;margin-bottom:8px">✔ معتبر — هیچ قید سختی نقض نشده است</div>`)+
+'<table><tr><th>قید سخت</th><th>تعداد</th><th>جزئیات نقض</th></tr>'+HK.map((k,i)=>`<tr><td>${FA[i]}</td><td class="${L[k].length?"bad":"ok"}"><b>${L[k].length?L[k].length:"✔ 0"}</b></td><td style="text-align:start">${L[k].length?L[k].join("<br>"):"—"}</td></tr>`).join("")+"</table>"}
+
+/* ---------- drawing ---------- */
+function draw(){const P=st.P;W.h=P.wh;W.s=P.ws;const[h,f]=pen(st.best),H=sum(h),S=sum(f),ok=H==0;
+$("kp").innerHTML=[["تکرار",st.t+" / "+P.T],["بهترین جریمه کل",st.bf],["نقض سخت",H],["نقض نرم",S],["معتبر",ok?'<span class="ok">✔ بله</span>':'<span class="bad">✘ خیر</span>'],["G فعلی",gOf(P,st.t).toFixed(3)],["K فعلی",kOf(P,st.t)],["جریمه کل تصادفی (بدون repair)",fit(base)]].map(a=>`<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+$("pG").textContent="G="+gOf(P,st.t).toFixed(3);$("pK").textContent="K="+kOf(P,st.t)+" از "+P.N;
+drawValidity();map(st);
+line($("cConv"),[{d:st.hist,c:"--ac"},{d:st.mean,c:"--wn"}],{xmax:P.T});
+line($("cGK"),[{d:[1,...st.Gs],c:"--ac"},{d:[kOf(P,0)/P.N,...st.Ks],c:"--bad"}],{xmax:P.T,fix:[0,1]});
+const m=masses(st.fits),od=m.map((x,i)=>i).sort((a,b)=>m[b]-m[a]),kb=new Set(od.slice(0,kOf(P,st.t)));
+mCache={od,m,kb,fits:st.fits.slice()};massChart();
+const [bh,bs]=pen(base);
+bars($("cPen"),FA,[{d:[...HK.map(k=>bh[k]),...SK.map(k=>bs[k])],c:"--bad"},{d:[...HK.map(k=>h[k]),...SK.map(k=>f[k])],c:"--ok"}],{num:1,zero:1,pb:40,min:3});
+const bk=st.best.join();if(bk!==tkey){tkey=bk;table()}drawMulti()}
+function table(){const[s,r]=decode(st.best),cells={};
+SEC.forEach((x,i)=>{(cells[s[i]]=cells[s[i]]||[]).push(`<span class="ch" style="background:hsl(${x[1]*47%360} 70% 50% / .2);border-color:hsl(${x[1]*47%360} 70% 50%)">${x[0]}<br><span class="mu">${ROOMS[r[i]][0]} · ${PROF[x[1]]}</span></span>`)});
+let h='<table><tr><th></th>'+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr>";
+for(let p=0;p<4;p++){h+=`<tr><th dir="ltr">${PER[p]}</th>`+DAYS.map((d,dd)=>`<td>${(cells[dd*4+p]||[]).join("")}</td>`).join("")+"</tr>"}
+$("tt").innerHTML=h+"</table>";
+const rows=SEC.map((x,i)=>[s[i],x,ROOMS[r[i]][0]]).sort((a,b)=>a[0]-b[0]);
+$("tl").innerHTML='<table style="margin-top:10px"><tr><th>روز</th><th>ساعت</th><th>درس</th><th>استاد</th><th>کلاس</th><th>دانشجو</th></tr>'+rows.map(([t,x,rm])=>`<tr><td>${DAYS[t>>2]}</td><td dir="ltr">${PER[t&3]}</td><td dir="ltr">${x[0]}</td><td dir="ltr">${PROF[x[1]]}</td><td>${rm}</td><td>${x[2]}</td></tr>`).join("")+"</table>"}
+
+/* ---------- multi-seed study ---------- */
+function lockUI(on){studying=on;document.querySelectorAll("#ds input,#ds select,#ds button,#dsApply").forEach(e=>e.disabled=on);SW.forEach(s=>$(s[0]).disabled=on);["bRun","bStep","bEnd","bReset"].forEach(i=>$(i).disabled=on)}
+const yieldUI=()=>new Promise(r=>setTimeout(r));
+async function study(){if(studying){studying=false;return}
+stopJob();$("bRun").textContent="▶ شروع";$("bEnd").textContent="اجرا تا پایان";const P=readP(),res=[];lockUI(true);$("bStudy").textContent="⏹ توقف مطالعه";setStat("مطالعه seed…","on");
+let t0=performance.now();
+for(let s=0;s<30&&studying;s++){const q=init({...P,seed:s});
+while(q.t<q.P.T&&studying){step(q);if(performance.now()-t0>30){$("ms").textContent=`seed ${s+1}/30 · تکرار ${q.t}/${q.P.T}`;await yieldUI();t0=performance.now()}}
+if(q.t>=q.P.T){W.h=P.wh;W.s=P.ws;res.push({s,f:q.bf,v:sum(pen(q.best)[0])==0})}}
+const completed=res.length===30;
+lockUI(false);W.h=P.wh;W.s=P.ws;$("bStudy").textContent="مطالعه ۳۰ seed";$("ms").textContent="";
+if(res.length){multi={res,P:{N:P.N,T:P.T,G0:P.G0,alpha:P.alpha,Kf:P.Kf,wh:P.wh,ws:P.ws},partial:!completed}}
+setStat(completed?"پایان مطالعه ✓":"مطالعه متوقف شد",completed?"done":"");draw()}
+$("bStudy").onclick=study;
+function drawMulti(){const c=$("cMulti");
+if(!multi){bars(c,[""],[{d:[0],c:"--ok"}],{zero:1});$("mStats").innerHTML="";return}
+const R=multi.res,f=R.map(r=>r.f),n=f.length,mean=f.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(f.reduce((a,b)=>a+(b-mean)**2,0)/n),ok=R.filter(r=>r.v).length;
+bars(c,R.map(r=>r.s%5===0?String(r.s):""),[{d:f,c:R.map(r=>r.v?"--ok":"--bad")}],{zero:1});
+const q=[["Best",Math.min(...f)],["Mean",+mean.toFixed(2)],["Worst",Math.max(...f)],["Std",+sd.toFixed(2)],["Success",ok+"/"+n]];
+$("mStats").innerHTML=q.map(a=>`<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+const p=multi.P;$("msTxt").innerHTML=`seedها: 0 تا ${n-1}${multi.partial?" (ناقص — مطالعه متوقف شد)":""}<br><span dir="ltr" style="display:inline-block">N=${p.N} · T=${p.T} · G0=${p.G0} · alpha=${p.alpha} · Kfinal=${p.Kf}% · wh=${p.wh} · ws=${p.ws}</span><br>Success = تعداد جواب‌های بدون نقض سخت`}
+
+/* ---------- mass chart ---------- */
+function massChart(){const M=mCache;if(!M)return;const[x,w,h]=setup($("cMass")),{od,m,kb}=M,n=od.length,top=m[od[0]],mode_=$("mMode").value,pc=+$("mZoom").value;
+$("mZv").textContent=pc+"٪";$("mZoomBox").style.display=mode_==="zoom"?"":"none";
+let lo=0,hi=top*1.06||1;
+if(mode_==="zoom"){const r=Math.max(2,Math.ceil(n*pc/100)),b=m[od[Math.min(n-1,r-1)]],p=(top-b)*.08||top*.01;lo=Math.max(0,b-p);hi=top+p}
+const NI=nice(lo,hi,10),s=NI.s,dec=Math.max(0,Math.min(8,Math.ceil(-Math.log10(s)-1e-9))),tk=[];
+for(let v=NI.lo;v<=NI.hi+s*1e-6;v+=s)tk.push([(v-NI.lo)/(NI.hi-NI.lo),v.toFixed(dec)]);
+const A=axes(x,w,h,tk,26);M.A=A;const gw=A.iw/n,bw=Math.max(1,gw-(gw>3?1:0));
+od.forEach((i,k)=>{const f=A.ih*(m[i]-NI.lo)/(NI.hi-NI.lo),cut=f<0,bh=Math.max(cut?2:0,Math.min(A.ih,f));
+x.globalAlpha=cut?.25:kb.has(i)?1:.45;x.fillStyle=col(kb.has(i)?"--ok":"--mu");x.fillRect(A.pl+gw*k,A.pt+A.ih-bh,bw,bh)});x.globalAlpha=1;
+x.fillStyle=col("--mu");x.textAlign="center";const q=Math.max(1,Math.ceil(n/10));for(let k=0;k<n;k+=q)x.fillText(k+1,A.pl+gw*(k+.5),h-8);
+if(mHv>=0&&mHv<n){x.strokeStyle=col("--tx");x.lineWidth=1.5;x.strokeRect(A.pl+gw*mHv-1,A.pt,Math.max(3,gw)+2,A.ih)}
+$("mWarn").textContent=NI.lo>0?"⚠ محور از "+NI.lo.toFixed(dec)+" شروع می‌شود؛ ستون‌های کمرنگ‌شده زیر این حد هستند":""}
+const cm=$("cMass"),tip=$("mTip");
+cm.addEventListener("pointermove",e=>{const M=mCache;if(!M||!M.A)return;const r=cm.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,k=Math.floor((px-M.A.pl)/(M.A.iw/M.od.length));
+if(k<0||k>=M.od.length){mHv=-1;tip.style.display="none";massChart();return}
+mHv=k;const i=M.od[k];tip.innerHTML=`رتبه <b>${k+1}</b> · ذره #${i}<br>جرم: <b dir="ltr">${M.m[i].toPrecision(6)}</b><br>جریمه: <b>${M.fits[i]}</b>${M.kb.has(i)?" · ✔ K-best":""}`;
+tip.style.display="block";tip.style.left=Math.max(0,Math.min(cm.offsetLeft+r.width-175,cm.offsetLeft+px+12))+"px";tip.style.top=Math.max(0,cm.offsetTop+py-60)+"px";massChart()});
+cm.addEventListener("pointerleave",()=>{mHv=-1;tip.style.display="none";massChart()});
+$("mapMode").onchange=()=>draw();$("mMode").onchange=massChart;$("mZoom").oninput=massChart;
+$("bTheme").onclick=()=>{const d=document.documentElement,dark=(d.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";d.dataset.theme=dark?"light":"dark";draw()};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(draw,80)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>draw());
+/* ---------- dataset editor ---------- */
+const NAMES=["Ahmadi","Karimi","Rezaei","Hosseini","Moradi","Sadeghi","Nazari","Jafari","Mousavi","Hashemi","Ghorbani","Rahimi","Safari","Tehrani","Alavi"];
+const DS_SH=["ش","ی","د","س","چ"];
+const blankSt=()=>Array(NSL).fill(0);
+const gArr=a=>{const g=Array(MAXG).fill(false);a.forEach(i=>g[i]=true);return g};
+function defaultDS(){const profs=PROF0.map((n,i)=>{const st=blankSt();(UN0[i]||[]).forEach(t=>st[t]=2);(AV0[i]||[]).forEach(t=>st[t]=1);return{name:n,st}});
+return{profs,rooms:ROOMS0.map(r=>({name:r[0],cap:r[1],lab:r[2]})),ng:4,secs:SEC0.map((x,i)=>({name:x[0],prof:x[1],n:x[2],lab:x[3],groups:gArr(GR0.map((g,gi)=>g.includes(i)?gi:-1).filter(g=>g>=0))}))}}
+function randomDS(nP,nR,nG,nS,seed){const r=rng(seed),ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+const profs=Array.from({length:nP},(_,i)=>{const st=blankSt();for(let k=ri(0,3);k--;)st[ri(0,19)]=2;for(let k=ri(0,3);k--;){const s=ri(0,19);if(!st[s])st[s]=1}return{name:"Dr. "+NAMES[i],st}});
+const nl=nR>=3?Math.max(1,Math.round(nR*.3)):0;
+const rooms=Array.from({length:nR},(_,i)=>{const lab=i>=nR-nl;return{name:lab?"Lab"+(i-(nR-nl)+1):"R"+(101+i),cap:lab?30:[40,40,60,80][i%4],lab:lab?1:0}});
+const th=rooms.filter(x=>!x.lab),maxTh=Math.max(...th.map(x=>x.cap));
+const secs=[],cnt=Array(nP).fill(0);nS=Math.min(nS,nP*MAXC);
+for(let k=0;k<nS;k++){let p=ri(0,nP-1),tr=0;while(cnt[p]>=MAXC&&tr++<nP)p=(p+1)%nP;if(cnt[p]>=MAXC)break;cnt[p]++;
+const lab=nl&&r()<.25?1:0,n=lab?ri(15,30):ri(20,maxTh),g=Array(MAXG).fill(false);g[ri(0,nG-1)]=true;if(r()<.25)g[ri(0,nG-1)]=true;
+secs.push({name:(lab?"Lab ":"Course ")+(k+1),prof:p,n,lab,groups:g})}
+return{profs,rooms,ng:nG,secs}}
+const clampI=(v,a,b,d)=>{v=Math.round(+v);return isNaN(v)?d:Math.max(a,Math.min(b,v))};
+function sanitize(o){const nP=clampI(o.profs.length,1,MAXP,1),profs=o.profs.slice(0,nP).map((p,i)=>({name:String(p.name||"Dr. "+(i+1)).slice(0,30),st:Array.from({length:NSL},(_,t)=>clampI((p.st||[])[t]||0,0,2,0))}));
+const rooms=o.rooms.slice(0,MAXR).map((r,i)=>({name:String(r.name||"R"+(i+1)).slice(0,20),cap:clampI(r.cap,1,1000,30),lab:r.lab?1:0}));if(!rooms.length)throw new Error("no rooms");
+const ng=clampI(o.ng,MING,MAXG,4);
+const secs=o.secs.slice(0,nP*MAXC).map((x,i)=>({name:String(x.name||"Course "+(i+1)).slice(0,40),prof:clampI(x.prof,0,nP-1,0),n:clampI(x.n,1,1000,30),lab:x.lab?1:0,groups:Array.from({length:MAXG},(_,g)=>g<ng&&!!(x.groups||[])[g])}));
+return{profs,rooms,ng,secs}}
+let DS=defaultDS(),rndSeed=1;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderProf(){$("dsProf").innerHTML=DS.profs.map((p,i)=>`<div class="pc"><input data-k="pn" data-i="${i}" value="${esc(p.name)}" aria-label="نام استاد ${i+1}"><table class="sg"><tr><th></th>${PER.map((x,k)=>`<th>${k+1}</th>`).join("")}</tr>${DAYS.map((d,dd)=>`<tr><th>${DS_SH[dd]}</th>${[0,1,2,3].map(k=>{const t=dd*4+k;return`<td class="c c${p.st[t]}" data-k="cell" data-i="${i}" data-t="${t}" title="${d} ${PER[k]}"></td>`}).join("")}</tr>`).join("")}</table></div>`).join("")}
+function renderRoom(){$("dsRoom").innerHTML="<tr><th>#</th><th>نام</th><th>ظرفیت</th><th>نوع</th></tr>"+DS.rooms.map((r,i)=>`<tr><td>${i+1}</td><td><input data-k="rn" data-i="${i}" value="${esc(r.name)}"></td><td><input type="number" min="1" max="1000" data-k="rc" data-i="${i}" value="${r.cap}"></td><td><select data-k="rl" data-i="${i}"><option value="0"${r.lab?"":" selected"}>معمولی</option><option value="1"${r.lab?" selected":""}>آزمایشگاه</option></select></td></tr>`).join("")}
+function renderSec(){const po=DS.profs.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");
+$("dsSec").innerHTML="<tr><th>#</th><th>نام درس</th><th>استاد</th><th>دانشجو</th><th>نوع</th><th>گروه‌ها</th><th></th></tr>"+DS.secs.map((x,i)=>`<tr><td>${i}</td><td><input data-k="sn" data-i="${i}" value="${esc(x.name)}"></td><td><select data-k="sp" data-i="${i}">${po.replace(`value="${x.prof}"`,`value="${x.prof}" selected`)}</select></td><td><input type="number" min="1" max="1000" data-k="ss" data-i="${i}" value="${x.n}"></td><td><select data-k="sl" data-i="${i}"><option value="0"${x.lab?"":" selected"}>معمولی</option><option value="1"${x.lab?" selected":""}>آزمایشگاهی</option></select></td><td>${Array.from({length:DS.ng},(_,g)=>`<label><input type="checkbox" data-k="sg" data-i="${i}" data-g="${g}"${x.groups[g]?" checked":""}> ${g+1}</label>`).join("")}</td><td><button data-k="sd" data-i="${i}" title="حذف" aria-label="حذف بخش ${i}">✕</button></td></tr>`).join("");
+$("dsInfo").textContent=`${DS.profs.length} استاد · ${DS.rooms.length} کلاس · ${DS.ng} گروه · ${DS.secs.length} بخش · ${2*DS.secs.length} بعد`}
+function renderDS(){$("dsP").value=DS.profs.length;$("dsR").value=DS.rooms.length;$("dsG").value=DS.ng;renderProf();renderRoom();renderSec()}
+function validate(ds){const err=[],warn=[],cnt={};ds.secs.forEach(x=>cnt[x.prof]=(cnt[x.prof]||0)+1);
+if(!ds.secs.length)err.push("حداقل یک بخش درسی لازم است.");
+ds.profs.forEach((p,i)=>{const c=cnt[i]||0;if(c>MAXC)err.push(`${p.name}: ${c} درس دارد (حداکثر ${MAXC}).`);
+const un=p.st.filter(v=>v==2).length;if(c>NSL-un)warn.push(`${p.name}: ${c} درس ولی فقط ${NSL-un} بازه حاضر است؛ تداخل/عدم‌حضور اجتناب‌ناپذیر است.`)});
+ds.secs.forEach((x,i)=>{if(!ds.rooms.some(r=>!!r.lab==!!x.lab&&r.cap>=x.n))warn.push(`بخش ${i} («${x.name}»): هیچ کلاسِ هم‌نوع با ظرفیت ≥ ${x.n} وجود ندارد؛ قید ظرفیت/نوع کلاس همیشه نقض می‌شود.`);
+if(!x.groups.slice(0,ds.ng).some(Boolean))warn.push(`بخش ${i} («${x.name}») به هیچ گروهی تعلق ندارد (در قید تداخل گروه نقشی ندارد).`)});
+for(let g=0;g<ds.ng;g++){const n=ds.secs.filter(x=>x.groups[g]).length;if(n>NSL)warn.push(`گروه ${g+1}: ${n} بخش دارد ولی فقط ${NSL} بازه هست؛ تداخل گروه اجتناب‌ناپذیر است.`)}
+[0,1].forEach(l=>{const n=ds.secs.filter(x=>!!x.lab==!!l).length,m=ds.rooms.filter(r=>!!r.lab==!!l).length;if(n>NSL*m)warn.push(`${n} بخش ${l?"آزمایشگاهی":"معمولی"} ولی فقط ${m} کلاس ${l?"آزمایشگاهی":"معمولی"} (ظرفیت ${NSL*m} بازه-کلاس).`)});
+return{err,warn}}
+function applyDS(){const v=validate(DS);const box=$("dsMsg");
+box.innerHTML=v.err.map(t=>`<div class="msg e">✘ ${esc(t)}</div>`).join("")+v.warn.map(t=>`<div class="msg w">⚠ ${esc(t)}</div>`).join("")+(v.err.length||v.warn.length?"":'<div class="msg o">✔ دیتاست معتبر و قابل‌حل به نظر می‌رسد.</div>');
+if(v.err.length)return false;
+stopJob();compile(DS);multi=null;tkey="";
+
+$("subDs").textContent=`زمان‌بندی دروس دانشگاه: ${SEC.length} بخش درسی، ${PROF.length} استاد، ${ROOMS.length} کلاس، ${GR.length} گروه دانشجویی، ۲۰ بازه زمانی (ثابت). مسئله ${D} بعدی است (${NS} زمان + ${NS} کلاس). پارامترها را تغییر دهید و ذرات را در حال جذب‌شدن ببینید.`;$("mapDim").textContent=`تصویر ۲بعدی فضای ${D}بعدی`;reset();return true}
+const dsEv=e=>{const t=e.target,k=t.dataset.k;if(!k)return;const i=+t.dataset.i,ch=e.type==="change";
+if(k==="cell"){if(ch)return;const p=DS.profs[i];p.st[+t.dataset.t]=(p.st[+t.dataset.t]+1)%3;t.className="c c"+p.st[+t.dataset.t];return}
+if(k==="sd"){if(ch)return;DS.secs.splice(i,1);renderSec();return}
+if(t.tagName==="BUTTON")return;
+if(k==="pn")DS.profs[i].name=t.value;else if(k==="rn")DS.rooms[i].name=t.value;
+else if(k==="rc"){DS.rooms[i].cap=clampI(t.value,1,1000,30)}else if(k==="rl")DS.rooms[i].lab=+t.value;
+else if(k==="sn")DS.secs[i].name=t.value;else if(k==="sp")DS.secs[i].prof=+t.value;
+else if(k==="ss")DS.secs[i].n=clampI(t.value,1,1000,30);else if(k==="sl")DS.secs[i].lab=+t.value;
+else if(k==="sg")DS.secs[i].groups[+t.dataset.g]=t.checked;
+if(ch&&k==="pn")renderSec();if(ch&&(k==="rc"||k==="ss"))t.value=k==="rc"?DS.rooms[i].cap:DS.secs[i].n};
+$("ds").addEventListener("click",dsEv);$("ds").addEventListener("input",dsEv);$("ds").addEventListener("change",dsEv);
+$("dsP").onchange=()=>{const n=clampI($("dsP").value,1,MAXP,6);while(DS.profs.length<n){const i=DS.profs.length;DS.profs.push({name:"Dr. "+NAMES[i],st:blankSt()})}DS.profs.length=n;DS.secs.forEach(x=>{if(x.prof>=n)x.prof=n-1});renderDS()};
+$("dsR").onchange=()=>{const n=clampI($("dsR").value,1,MAXR,5);while(DS.rooms.length<n)DS.rooms.push({name:"R"+(101+DS.rooms.length),cap:40,lab:0});DS.rooms.length=n;renderDS()};
+$("dsG").onchange=()=>{DS.ng=clampI($("dsG").value,MING,MAXG,4);DS.secs.forEach(x=>{for(let g=DS.ng;g<MAXG;g++)x.groups[g]=false});renderDS()};
+$("dsAdd").onclick=()=>{const cnt=DS.profs.map((_,i)=>DS.secs.filter(x=>x.prof==i).length),p=cnt.findIndex(c=>c<MAXC);
+if(p<0){$("dsMsg").innerHTML='<div class="msg e">✘ همه استادان به سقف '+MAXC+' درس رسیده‌اند؛ ابتدا استاد اضافه کنید.</div>';return}
+DS.secs.push({name:"Course "+(DS.secs.length+1),prof:p,n:30,lab:0,groups:gArr([0])});renderSec()};
+$("dsDef").onclick=()=>{DS=defaultDS();renderDS();applyDS()};
+$("dsRnd").onclick=()=>{DS=randomDS(clampI($("dsP").value,1,MAXP,6),clampI($("dsR").value,1,MAXR,5),clampI($("dsG").value,MING,MAXG,4),clampI($("dsRN").value,1,MAXP*MAXC,20),rndSeed++);renderDS();applyDS()};
+$("dsExp").onclick=()=>{const a=$("dsJson");a.style.display="block";a.value=JSON.stringify(DS)};
+$("dsImp").onclick=()=>{const a=$("dsJson");if(a.style.display==="none"||!a.value.trim()){a.style.display="block";a.value="";a.placeholder="JSON دیتاست را اینجا بچسبانید و دوباره «ورودی JSON» را بزنید";return}
+try{DS=sanitize(JSON.parse(a.value));renderDS();applyDS()}catch(err){$("dsMsg").innerHTML='<div class="msg e">✘ JSON نامعتبر: '+esc(err.message)+'</div>'}};
+$("dsApply").onclick=()=>{if(!studying)applyDS()};
+renderDS();applyDS();
+
+</script>
+</body></html>
